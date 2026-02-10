@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart Store | Premium Tech</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    />
+
+    <style>
+      /* --- CSS STYLES --- */
+      :root {
+        --primary-color: #2563eb;
+        --secondary-color: #1e40af;
+        --success-color: #059669;
+        --bg-color: #f8fafc;
+        --text-main: #1e293b;
+        --text-muted: #64748b;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+      }
+
+      body {
+        background-color: var(--bg-color);
+        color: var(--text-main);
+      }
+
+      /* Header & Navigation */
+      header {
+        background: #ffffff;
+        padding: 1.5rem;
+        text-align: center;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+      }
+
+      h1 {
+        font-size: 2rem;
+        color: var(--primary-color);
+        margin-bottom: 1rem;
+      }
+
+      .search-wrapper {
+        max-width: 500px;
+        margin: 0 auto;
+        position: relative;
+      }
+
+      #searchInput {
+        width: 100%;
+        padding: 12px 25px;
+        border-radius: 50px;
+        border: 2px solid #e2e8f0;
+        outline: none;
+        font-size: 1rem;
+        transition: 0.3s;
+      }
+
+      #searchInput:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+      }
+
+      .cart-info {
+        margin-top: 15px;
+        font-weight: 600;
+        color: var(--text-main);
+      }
+
+      #cartCount {
+        background: var(--primary-color);
+        color: white;
+        padding: 2px 8px;
+        border-radius: 10px;
+        font-size: 0.9rem;
+      }
+
+      /* Product Grid */
+      .container {
+        max-width: 1200px;
+        margin: 40px auto;
+        padding: 0 20px;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 30px;
+      }
+
+      /* Product Card */
+      .card {
+        background: #ffffff;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        transition:
+          transform 0.3s ease,
+          box-shadow 0.3s ease;
+        display: flex;
+        flex-direction: column;
+        border: 1px solid #f1f5f9;
+      }
+
+      .card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+      }
+
+      .card img {
+        width: 100%;
+        height: 220px;
+        object-fit: cover;
+        background: #f1f5f9;
+      }
+
+      .card-content {
+        padding: 20px;
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .card-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        margin-bottom: 8px;
+      }
+
+      .card-desc {
+        font-size: 0.9rem;
+        color: var(--text-muted);
+        margin-bottom: 20px;
+        line-height: 1.5;
+        height: 45px;
+        overflow: hidden;
+      }
+
+      .card-footer {
+        margin-top: auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .price {
+        font-size: 1.3rem;
+        font-weight: 800;
+        color: var(--success-color);
+      }
+
+      .add-btn {
+        background: var(--primary-color);
+        color: white;
+        border: none;
+        padding: 10px 18px;
+        border-radius: 12px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: 0.2s;
+      }
+
+      .add-btn:hover {
+        background: var(--secondary-color);
+      }
+
+      /* No Results Message */
+      .no-results {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 100px 0;
+        color: var(--text-muted);
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1><i class="fas fa-bolt"></i> Smart Store</h1>
+      <div class="search-wrapper">
+        <input
+          type="text"
+          id="searchInput"
+          placeholder="Search for products (e.g. iPhone)..."
+        />
+      </div>
+      <div class="cart-info">
+        <i class="fas fa-shopping-bag"></i> My Cart:
+        <span id="cartCount">0</span>
+      </div>
+    </header>
+
+    <div class="container" id="productGrid"></div>
+
+    <script>
+      const productsData = [
+        {
+          id: 1,
+          name: "iPhone 15 Pro",
+          price: 999,
+          img: "https://picsum.photos/id/160/400/300",
+          desc: "Titanium design, A17 Pro chip, and pro-level camera system.",
+        },
+        {
+          id: 2,
+          name: "MacBook Air M2",
+          price: 1099,
+          img: "https://picsum.photos/id/0/400/300",
+          desc: "Strikingly thin and fast with long battery life.",
+        },
+        {
+          id: 3,
+          name: "AirPods Max",
+          price: 549,
+          img: "https://picsum.photos/id/2/400/300",
+          desc: "High-fidelity audio with industry-leading Active Noise Cancellation.",
+        },
+        {
+          id: 4,
+          name: "PlayStation 5",
+          price: 499,
+          img: "https://picsum.photos/id/96/400/300",
+          desc: "Experience lightning-fast loading and deeper immersion.",
+        },
+        {
+          id: 5,
+          name: "Apple Watch Ultra",
+          price: 799,
+          img: "https://picsum.photos/id/20/400/300",
+          desc: "The most rugged and capable Apple Watch ever.",
+        },
+        {
+          id: 6,
+          name: "Canon EOS R5",
+          price: 3899,
+          img: "https://picsum.photos/id/250/400/300",
+          desc: "Professional full-frame mirrorless camera for 8K video.",
+        },
+        {
+          id: 7,
+          name: "Samsung S24 Ultra",
+          price: 1299,
+          img: "https://picsum.photos/id/119/400/300",
+          desc: "Ultimate smartphone with Galaxy AI and built-in S Pen.",
+        },
+        {
+          id: 8,
+          name: "iPad Pro M4",
+          price: 999,
+          img: "https://picsum.photos/id/48/400/300",
+          desc: "World's most advanced display and impossibly thin design.",
+        },
+        {
+          id: 9,
+          name: "Nintendo Switch OLED",
+          price: 349,
+          img: "https://picsum.photos/id/103/400/300",
+          desc: "Vibrant OLED screen for handheld and TV gaming.",
+        },
+        {
+          id: 10,
+          name: "Dyson V15 Detect",
+          price: 749,
+          img: "https://picsum.photos/id/201/400/300",
+          desc: "Intelligent cordless vacuum with laser dust detection.",
+        },
+        {
+          id: 11,
+          name: "DJI Mini 4 Pro",
+          price: 759,
+          img: "https://picsum.photos/id/111/400/300",
+          desc: "Advanced mini drone with 4K HDR vertical shooting.",
+        },
+      ];
+
+      const grid = document.getElementById("productGrid");
+      const searchInput = document.getElementById("searchInput");
+      const cartCountLabel = document.getElementById("cartCount");
+      let cartItems = 0;
+
+      function renderProducts(products) {
+        grid.innerHTML = "";
+
+        if (products.length === 0) {
+          grid.innerHTML = `<div class="no-results"><h2>No products found matching your search.</h2></div>`;
+          return;
+        }
+
+        products.forEach((item) => {
+          const card = document.createElement("div");
+          card.className = "card";
+          card.innerHTML = `
+                <img src="${item.img}" alt="${item.name}">
+                <div class="card-content">
+                    <h2 class="card-title">${item.name}</h2>
+                    <p class="card-desc">${item.desc}</p>
+                    <div class="card-footer">
+                        <span class="price">$${item.price.toLocaleString()}</span>
+                        <button class="add-btn" onclick="updateCart('${item.name}')">Add to Cart</button>
+                    </div>
+                </div>
+            `;
+          grid.appendChild(card);
+        });
+      }
+
+      searchInput.addEventListener("input", (e) => {
+        const query = e.target.value.toLowerCase();
+        const filtered = productsData.filter(
+          (p) =>
+            p.name.toLowerCase().includes(query) ||
+            p.desc.toLowerCase().includes(query),
+        );
+        renderProducts(filtered);
+      });
+
+      function updateCart(productName) {
+        cartItems++;
+        cartCountLabel.innerText = cartItems;
+        alert(`${productName} added to your cart!`);
+      }
+
+      renderProducts(productsData);
+    </script>
+  </body>
+</html>
